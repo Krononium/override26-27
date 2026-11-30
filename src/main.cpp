@@ -123,7 +123,7 @@ void twoStick(){
 
 // Function that handles intake/extake
 // Adds optional paramaters to handle whether this funciton is being called autonomously
-void inOut(int auton == 2) { 
+void inOut(int auton = 2) { 
 	if (auton == 2) { // If auton equals 2, then this function is being called as a task from pros, which means it needs manual controls
 		while (true) {
 			if (master.get_digital(E_CONTROLLER_DIGITAL_R2)) { // Intakes while holding R2 
@@ -148,7 +148,7 @@ void inOut(int auton == 2) {
 			inOutMotor.move_velocity(0); // Sets the intake motor's velocity to 0 to make it stop
 
 		} else if (auton == -1) { // Auton equaling -1 means the intake system needs to extake
-			inOutMotor.move_veloiity(-maxVel); // Sets the intake motor's reversed velocity to cause it to extake
+			inOutMotor.move_velocity(-maxVel); // Sets the intake motor's reversed velocity to cause it to extake
 		}
 	}
 }
