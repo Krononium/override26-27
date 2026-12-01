@@ -275,7 +275,6 @@ int getClawDegrees() {
 void moveClawToAngle(int angle) {
 	int currentDegrees = getClawDegrees(); // Gets the current angle
 
-
 	// Creates two if statements that effectively check if the currentDegrees is in the angle range +- 2
 	if (currentDegrees < angle - 2) { // If the current angle is lower then the target - 2 then it needs to go up
 		clawRotationMotor.move_velocity(maxVel / 40); // Sets the motor's velocity to make the claw go up
@@ -303,13 +302,6 @@ void clawRotation() {
 	moveClawToAngle(midPosition); // Makes claw start at mid position
 
 	int maintainAngle = midPosition; // Variable to make the claw maintain its location, starts at mid position since the claw will start at the mid position
-
-	/* CHANGES AFTER 1st COMPETITION TO NOT FORGET: Increase efficiency of the claw rotation system, and keep the motor cool:
-		Added a low position angle checker to insure the code always knows which preset the claw is at; Added extra else if statements to do this
-		If the claw is at an unkown angle, then the claw goes to the mid position as an attempt to reset
-		Made the motor work a lot less when keeping the claw down as a way to keep it cool
-
-	*/
 
 	while (true) {
 		int currentDegrees = getClawDegrees(); // Gets the claw's current angle
