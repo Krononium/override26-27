@@ -16,14 +16,14 @@ Motor cascadeLiftMotor({-16}); // Creates a motor with reversed port 16 to handl
 Motor clawMotor({10});  // Creates a motor with port 10 to handle the claw
 Motor clawRotationMotor({-9}); // Creates a motor with reversed port 9 to handle the claw
 
-Rotation clawRotationSensor(-8); // Creates a rotation sensor with port 8 to find the claw's angle
+Rotation clawRotationSensor(8); // Creates a rotation sensor with port 8 to find the claw's angle
 
 
 // CONSTANT VARIABLE DECLARATIONS
 const int maxVel = 600; // Defines the max velocity that the motors can use
-const int midPosition = 134; // Degree value that determines the specific angle to reach the middle position preset on the claw
-const int highPosition = 172; // Degree value that determines the specific angle to reach the top position preset on the claw
-const int lowPosition = 53; // Degree value that determines the specific angle to reach the bottom position preset on the claw
+const int midPosition = 319; // Degree value that determines the specific angle to reach the middle position preset on the claw
+const int highPosition = 341; // Degree value that determines the specific angle to reach the top position preset on the claw
+const int lowPosition = 235; // Degree value that determines the specific angle to reach the bottom position preset on the claw
 
 
 /**
@@ -52,6 +52,8 @@ void on_center_button() {
 void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "Hello PROS User!");	
+
+	autonomous();
 }
 
 /**
@@ -83,6 +85,13 @@ void passiveMove(int dir){
 			rightMG.move_velocity(maxVel/6);
 			leftMG.move_velocity(maxVel/6);
 			break;
+
+		//B backward movement at a slow speed
+		case 2:
+			rightMG.move_velocity(-maxVel/6);
+			leftMG.move_velocity(maxVel/6);
+			break;
+
 		//Stopping the velocity entirely
 		default:
 			rightMG.move_velocity(0);
@@ -260,7 +269,7 @@ void moveClawToAngle(int angle) {
 
 	// Creates two if statements that effectively check if the currentDegrees is in the angle range +- 2
 	if (currentDegrees < angle - 2) { // If the current angle is lower then the target - 2 then it needs to go up
-		clawRotationMotor.move_velocity(maxVel / 10); // Sets the motor's velocity to make the claw go up
+		clawRotationMotor.move_velocity(-(maxVel / 7.5)); // Sets the motor's velocity to make the claw go up
 		while (getClawDegrees() < angle - 2) { // Loops and waits 5 ms each turn until the claw reaches or is greater than the angle
 			pros::delay(5);
 
@@ -269,7 +278,7 @@ void moveClawToAngle(int angle) {
 		clawRotationMotor.move_velocity(0); // Stops the motor
 
 	} else if (currentDegrees > angle + 2) { // If the current angle is higher then the target + 2 then it needs to go down
-		clawRotationMotor.move_velocity(-(maxVel / 10)); // Sets the motor's velocity to make the claw go down
+		clawRotationMotor.move_velocity(maxVel / 7.5); // Sets the motor's velocity to make the claw go down
 		while (getClawDegrees() > angle + 2) { // Loops and waits 5 ms each turn until the claw reaches or is less than the angle
 			pros::delay(5);
 			
@@ -288,6 +297,7 @@ void clawRotation() {
 
 	while (true) {
 		int currentDegrees = getClawDegrees(); // Gets the claw's current angle
+		pros::lcd::print(1, "Current Degrees: %d", currentDegrees);
 
 		if (master.get_digital(E_CONTROLLER_DIGITAL_UP)) { // Checks if the up arrow on the d-pad is being pressed
 			// Causes the claw to go up
