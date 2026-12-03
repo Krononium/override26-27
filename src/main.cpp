@@ -16,7 +16,7 @@ Motor cascadeLiftMotor({-16}); // Creates a motor with reversed port 16 to handl
 Motor clawMotor({10});  // Creates a motor with port 10 to handle the claw
 Motor clawRotationMotor({-9}); // Creates a motor with reversed port 9 to handle the claw
 
-Rotation clawRotationSensor(8); // Creates a rotation sensor with port 8 to find the claw's angle
+Rotation clawRotationSensor(-8); // Creates a rotation sensor with port 8 to find the claw's angle
 
 
 // CONSTANT VARIABLE DECLARATIONS
@@ -89,23 +89,6 @@ void passiveMove(int dir){
 			leftMG.move_velocity(0);
 			break;
 	}
-}
-/**
- * Runs the user autonomous code. This function will be started in its own task
- * with the default priority and stack size whenever the robot is enabled via
- * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
- * for non-competition testing purposes.
- *
- * If the robot is disabled or communications is lost, the autonomous task
- * will be stopped. Re-enabling the robot will restart the task, not re-start it
- * from where it left off.
- */
-
-void autonomous() {
-	// passiveMove(1);
-	// delay(1000);
-	// passiveMove(0);
 }
 
 //Contains the primary control scheme (arcade style) for driver control to be used as a
@@ -210,9 +193,9 @@ void claw(int auton = 2) {
 			clawMotor.move_velocity(0); // Stops the claw motor
 
 		} else if (auton == -1) { // -1 Will cause the claw to extake
-			clawMotor.move_velocity(-maxVel); // Sets the claw motor's velocity to make it extake
+			clawMotor.move_velocity(-maxVel / 3); // Sets the claw motor's velocity to make it extake
 		}
-	}
+	} 
 }
 
 // Legacy function to handle the rotation of the claw if the rotation sensor version breaks
@@ -277,7 +260,7 @@ void moveClawToAngle(int angle) {
 
 	// Creates two if statements that effectively check if the currentDegrees is in the angle range +- 2
 	if (currentDegrees < angle - 2) { // If the current angle is lower then the target - 2 then it needs to go up
-		clawRotationMotor.move_velocity(maxVel / 40); // Sets the motor's velocity to make the claw go up
+		clawRotationMotor.move_velocity(maxVel / 10); // Sets the motor's velocity to make the claw go up
 		while (getClawDegrees() < angle - 2) { // Loops and waits 5 ms each turn until the claw reaches or is greater than the angle
 			pros::delay(5);
 
@@ -286,7 +269,7 @@ void moveClawToAngle(int angle) {
 		clawRotationMotor.move_velocity(0); // Stops the motor
 
 	} else if (currentDegrees > angle + 2) { // If the current angle is higher then the target + 2 then it needs to go down
-		clawRotationMotor.move_velocity(-(maxVel / 40)); // Sets the motor's velocity to make the claw go down
+		clawRotationMotor.move_velocity(-(maxVel / 10)); // Sets the motor's velocity to make the claw go down
 		while (getClawDegrees() > angle + 2) { // Loops and waits 5 ms each turn until the claw reaches or is less than the angle
 			pros::delay(5);
 			
@@ -321,7 +304,7 @@ void clawRotation() {
 				maintainAngle = midPosition; // Changes the maintain position to the mid position
 				
 			} else { // The claw is at an unkown angle
-				pros::lcd::print(2, "ERROR: Claw isn't at any position; Making it go to the mid position to reset"); // Sends a debug message
+				pros::lcd::print(3, "ERROR: Claw isn't at any position; Making it go to the mid position to reset"); // Sends a debug message
 				moveClawToAngle(midPosition); // Makes the claw go to the mid position
 				maintainAngle = midPosition; // Adjusts the maintain angle to the mid position
 			}
@@ -330,8 +313,8 @@ void clawRotation() {
 			// Causes the claw to go down
 
 			if (currentDegrees <= midPosition + 10 && currentDegrees >= midPosition - 10) { // Checks if the current position of the claw is at the mid position
-				clawRotationMotor.move_velocity(-(maxVel / 6)); // Sets the speed of the claw rotation motor to make it go down 
-				maintainAngle = 0;  // Changes the maintain position to the bottom position
+				moveClawToAngle(lowPosition); // Makes the claw go to the bottom position
+				maintainAngle = lowPosition;  // Changes the maintain position to the bottom position
 				
 
 			} else if (currentDegrees <= highPosition + 5 && currentDegrees >= highPosition - 5) { // Checks if the claw is at the high position
@@ -340,28 +323,56 @@ void clawRotation() {
 
 			} else  if (currentDegrees <= lowPosition + 5 && currentDegrees >= lowPosition - 5) { // Claw is at the bottom
 				// Does nothing so you can't go lower when you are already at the lowest
-				maintainAngle = 0; // Changes the maintain position so it stays down
 			
 			} else { // The Claw is at an unkown angle
-				pros::lcd::print(2, "ERROR: Claw isn't at any position; Making it go to the mid position to reset"); // Sends a debug message
+				pros::lcd::print(3, "ERROR: Claw isn't at any position; Making it go to the mid position to reset"); // Sends a debug message
 				moveClawToAngle(midPosition); // Makes the claw go to the mid position
 				maintainAngle = midPosition; // Adjusts the maintain angle to the mid position
 			}
 		} else { // Nothing pressed, maintain position
-			if (maintainAngle != 0) { // Checks if the maintain angle is at high position or low position
-				moveClawToAngle(maintainAngle); // Calls moveClawToAngle to make it maintain the angle
-
-			} else { // If the maintain position is to go down
-				clawRotationMotor.move_velocity(-(maxVel / 80)); // Sets the speed of the claw rotation motor to make it go down indefinitely
-				// Uses a much slower velocity in order to not make the motor overheat
-			}
+			moveClawToAngle(maintainAngle);
 			
 		}
 
 		pros::lcd::print(1, "Current Degrees: %d", currentDegrees);	// Prints the claw's current angle for debugging
-		// pros::lcd::print(3, "Current Claw Rotation Motor Temperature: %lf C", clawRotationMotor.get_temperature()); Use this if needed to check when the motor overheats
+		// pros::lcd::print(2, "Current Claw Rotation Motor Temperature: %lf C", clawRotationMotor.get_temperature()); Use this if needed to check when the motor overheats
 		pros::delay(20);
 	}
+}
+
+/**
+ * Runs the user autonomous code. This function will be started in its own task
+ * with the default priority and stack size whenever the robot is enabled via
+ * the Field Management System or the VEX Competition Switch in the autonomous
+ * mode. Alternatively, this function may be called in initialize or opcontrol
+ * for non-competition testing purposes.
+ *
+ * If the robot is disabled or communications is lost, the autonomous task
+ * will be stopped. Re-enabling the robot will restart the task, not re-start it
+ * from where it left off.
+ */
+
+void autonomous() {
+	// passiveMove(1);
+	// delay(1000);
+	// passiveMove(0);
+
+	// Autonomous code to test that the different functions work
+	moveClawToAngle(lowPosition);
+	inOut(1);
+	pros::delay(1000);
+	inOut(0);
+	claw(1);
+	moveClawToAngle(midPosition);
+	claw(-1);
+	pros::delay(300);
+	claw(0);
+	moveClawToAngle(highPosition);
+	claw(-1);
+	pros::delay(1000);
+	claw(0);
+
+
 }
 
 /**
