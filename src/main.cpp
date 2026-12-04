@@ -8,8 +8,8 @@ using namespace pros;
 using namespace competition;
 
 Controller master(pros::E_CONTROLLER_MASTER);
-MotorGroup rightMG({-1, -2});   // Creates a motor group with reversed ports 1 & 2
-MotorGroup leftMG({18, 19});  // Creates a motor group with forwards port 18 & 19
+MotorGroup rightMG({-1, -2}, pros::MotorGearset::blue);   // Creates a motor group with reversed ports 1 & 2
+MotorGroup leftMG({18, 19}, pros::MotorGearset::blue);  // Creates a motor group with forwards port 18 & 19
 
 Motor inOutMotor({-17}); // Creates a motor with port 17 to handle intake/extake
 Motor cascadeLiftMotor({-16}); // Creates a motor with reversed port 16 to handle the cascade lift. 
@@ -53,7 +53,7 @@ void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "Hello PROS User!");	
 
-	autonomous();
+	// autonomous();
 }
 
 /**
@@ -264,24 +264,33 @@ int getClawDegrees() {
 }
 
 // Helper funtion that moves the claw to a specific angle
-void moveClawToAngle(int angle) {
+void moveClawToAngle(int angle, int initizalizingSpeed = 2) {
 	int currentDegrees = getClawDegrees(); // Gets the current angle
 
+	int elapsed = 0; // Creates a base value to calculate the elapsed time 
+	int speed = initizalizingSpeed; // Speed value that will be divided by maxVel, higher speed will mean a slower claw rotation
+	// Speed starts with the intizialing Speed paramter so the claw can start slower if needed
+
 	// Creates two if statements that effectively check if the currentDegrees is in the angle range +- 2
-	if (currentDegrees < angle - 2) { // If the current angle is lower then the target - 2 then it needs to go up
-		clawRotationMotor.move_velocity(-(maxVel / 7.5)); // Sets the motor's velocity to make the claw go up
+	if (currentDegrees < angle - 2) { // If the current angle is lower then the target - 2 then it needs to go down
 		while (getClawDegrees() < angle - 2) { // Loops and waits 5 ms each turn until the claw reaches or is greater than the angle
 			pros::delay(5);
+			
+			clawRotationMotor.move_velocity(-(maxVel / speed)); // Sets the motor's velocity to make the claw go down
+			elapsed += 5; // Increases elapsed time by 5 ms
+			speed = initizalizingSpeed + (elapsed / 500); // Adds 1 to speed for every 500 ms of elapsed timeS
 
 		}
 
 		clawRotationMotor.move_velocity(0); // Stops the motor
 
-	} else if (currentDegrees > angle + 2) { // If the current angle is higher then the target + 2 then it needs to go down
-		clawRotationMotor.move_velocity(maxVel / 7.5); // Sets the motor's velocity to make the claw go down
+	} else if (currentDegrees > angle + 2) { // If the current angle is lower then the target + 2 then it needs to go up
 		while (getClawDegrees() > angle + 2) { // Loops and waits 5 ms each turn until the claw reaches or is less than the angle
 			pros::delay(5);
 			
+			clawRotationMotor.move_velocity(maxVel / speed); // Sets the motor's velocity to make the claw go up
+			elapsed += 5; // Increases elapsed time by 5 ms
+			speed = initizalizingSpeed + (elapsed / 500); // Adds 1 to speed for every 500 ms of elapsed times
 		}
 
 		clawRotationMotor.move_velocity(0); // Stops the motor
@@ -340,7 +349,7 @@ void clawRotation() {
 				maintainAngle = midPosition; // Adjusts the maintain angle to the mid position
 			}
 		} else { // Nothing pressed, maintain position
-			moveClawToAngle(maintainAngle);
+			moveClawToAngle(maintainAngle, 10); // Calls claw to angle but starts with a slow speed to not make the claw jerk around
 			
 		}
 
