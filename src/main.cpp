@@ -8,8 +8,8 @@ using namespace pros;
 using namespace competition;
 
 Controller master(pros::E_CONTROLLER_MASTER);
-MotorGroup rightMG({-1, -2}, pros::MotorGearset::blue);   // Creates a motor group with reversed ports 1 & 2
-MotorGroup leftMG({18, 19}, pros::MotorGearset::blue);  // Creates a motor group with forwards port 18 & 19
+MotorGroup rightMG({-1, -2}, pros::MotorGearset::blue, pros::MotorEncoderUnits::degrees);   // Creates a motor group with reversed ports 1 & 2
+MotorGroup leftMG({18, 19}, pros::MotorGearset::blue, pros::MotorEncoderUnits::degrees);  // Creates a motor group with forwards port 18 & 19
 
 Motor inOutMotor({-17}); // Creates a motor with port 17 to handle intake/extake
 Motor cascadeLiftMotor({-16}); // Creates a motor with reversed port 16 to handle the cascade lift. 
@@ -53,7 +53,12 @@ void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "Hello PROS User!");	
 
-	// autonomous();
+	pros::lcd::set_text(7, "         Auton 1      Auton 2     Auton 3");
+
+	pros::lcd::register_btn0_cb([] { pros::lcd::set_text(3, "Left Button Pressed"); }); // Lambdas to handle left button press
+	pros::lcd::register_btn1_cb([] { pros::lcd::set_text(3, "Center Button Pressed"); }); // Lambdas to handle center button press
+	pros::lcd::register_btn2_cb([] { pros::lcd::set_text(3, "Right Button Pressed"); }); // Lambdas to handle right button press
+
 }
 
 /**
@@ -75,9 +80,16 @@ void disabled() {}
 void competition_initialize() {}
 
 
-//Contains the autonomous movements in a switch case such as:
-//moving forward, turning both directions, slowing down, or other autonomous 
-//movements that we may need/want
+/*Contains the autonomous movements in a switch case such as:
+  moving forward, turning both directions, slowing down, or other autonomous 
+  movements that we may need/want
+
+  1 - Forward
+  2 - Backward
+  3 - Turn 45 degrees to the right
+  4 - Turn 90 degrees to the right
+  Def - Stop
+*/
 void passiveMove(int dir){
 	switch(dir){
 		//A forward movement at a slow speed
@@ -89,7 +101,19 @@ void passiveMove(int dir){
 		//B backward movement at a slow speed
 		case 2:
 			rightMG.move_velocity(-maxVel/6);
-			leftMG.move_velocity(maxVel/6);
+			leftMG.move_velocity(-maxVel/6);
+			break;
+
+		//C turns the bot 45 degrees to the right at a slow speed
+		case 3: 
+			rightMG.move_relative(-335, maxVel/6);
+			leftMG.move_relative(335, maxVel/6);
+			break;
+
+		//D turns the bot 90 degrees to the right at a slow speed
+		case 4:
+			rightMG.move_relative(-670, maxVel/6);
+			leftMG.move_relative(670, maxVel/6);
 			break;
 
 		//Stopping the velocity entirely
@@ -372,24 +396,12 @@ void clawRotation() {
  */
 
 void autonomous() {
-	// passiveMove(1);
-	// delay(1000);
-	// passiveMove(0);
-
+	pros::lcd::print(4, "Auton started");
 	// Autonomous code to test that the different functions work
-	moveClawToAngle(lowPosition);
-	inOut(1);
-	pros::delay(1000);
-	inOut(0);
-	claw(1);
-	moveClawToAngle(midPosition);
-	claw(-1);
-	pros::delay(300);
-	claw(0);
-	moveClawToAngle(highPosition);
-	claw(-1);
-	pros::delay(1000);
-	claw(0);
+	
+	cascadeLift(1);
+
+	
 
 
 }
