@@ -400,6 +400,21 @@ void autonomous() {
 	// Autonomous code to test that the different functions work
 	
 	cascadeLift(1);
+	pros::delay(1500);
+	cascadeLift(0);
+	moveClawToAngle(highPosition);
+	moveClawToAngle(highPosition);
+	claw(1);
+	pros::delay(1500);
+	moveClawToAngle(midPosition);
+	moveClawToAngle(midPosition);
+	
+
+	claw(0);
+	passiveMove(4);
+	pros::delay(250);
+	passiveMove(4);
+	pros::delay(250);
 
 	
 
